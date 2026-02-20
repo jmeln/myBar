@@ -18,6 +18,16 @@ final class Bottle {
     var dateAdded: Date
     var isOpen: Bool
     
+    init(dateAdded: Date){
+        self.dateAdded = dateAdded
+        self.name = ""
+        self.type = ""
+        self.currentVolume = 0
+        self.maxVolume = 0
+        self.unit = ""
+        self.isOpen = true
+    }
+    
     init(name: String, type: String, currentVolume: Double, maxVolume: Double, unit: String){
         self.name = name
         self.type = type

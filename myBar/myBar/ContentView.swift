@@ -9,49 +9,73 @@ import SwiftUI
 import SwiftData
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var Bottles: [Bottle]
-
+    @State private var showAddBottlePopup = false
+    @State private var addBottleFormData = AddBottleFormData()
+    
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(Bottles) { Bottle in
-                    NavigationLink {
-                        Text("Bottle at \(Bottle.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(Bottle.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
-                }
-                .onDelete(perform: deleteBottles)
+        Button("Register") { showAddBottlePopup = true }
+            .sheet(isPresented: $showAddBottlePopup) {
+                AddBottleForm(data: $addBottleFormData)
             }
-            .toolbar {
-                ToolbarBottle(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarBottle {
-                    Button(action: addBottle) {
-                        Label("Add Bottle", systemImage: "plus")
-                    }
+    }
+}
+
+//TODO: Need to add all the form fields.
+struct AddBottleFormData {
+    var bottleName: String = ""
+    var bottleType: String = ""
+    var errorMessage: String = ""
+}
+
+struct AddBottleForm: View {
+    @Binding var data: AddBottleFormData
+    @Environment(\.dismiss) var dismiss
+    
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Add New Bottle") {
+                    TextField("Bottle Name", text: $data.bottleName)
+                        .autocorrectionDisabled(true)
+                    TextField("Type", text: $data.bottleType)
                 }
             }
-        } detail: {
-            Text("Select an Bottle")
+            
+            if !validateForm() {
+                Text(data.errorMessage)
+                    .foregroundStyle(Color.red)
+                    .font(.caption)
+            }
+        }
+        .navigationTitle(Text("Add Bottle"))
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel") { dismiss() }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") { submit() }
+            }
         }
     }
-
-    private func addBottle() {
-        withAnimation {
-            let newBottle = Bottle(timestamp: Date())
-            modelContext.insert(newBottle)
+    
+    private func validateForm() -> Bool {
+        //TODO: Place validations in the form below
+        if(data.bottleName.isEmpty) {
+            return false
         }
+        
+        // All required fields are vailidated, return ture
+        return true
     }
-
-    private func deleteBottles(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(Bottles[index])
-            }
+    
+    private func submit() {
+        if data.bottleName.isEmpty {
+            data.errorMessage = "Please enter a name."
+            return
         }
+        
+        data.errorMessage = ""
+        dismiss()
     }
 }
 
