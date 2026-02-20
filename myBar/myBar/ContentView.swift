@@ -27,6 +27,7 @@ struct AddBottleFormData {
     var errorMessage: String = ""
 }
 
+//TODO: Seeing a bug where the toolbar is not showing the confirmation ant cancel buttons. Will need to correctß
 struct AddBottleForm: View {
     @Binding var data: AddBottleFormData
     @Environment(\.dismiss) var dismiss
